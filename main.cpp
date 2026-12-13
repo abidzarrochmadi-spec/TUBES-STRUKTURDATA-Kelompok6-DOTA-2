@@ -1,15 +1,29 @@
 #include <iostream>
-#include <string>
 #include "types.h"
 #include "tree.h"
 #include "courier.h"
 #include "inventory.h"
+#include "ui.h"
 using namespace std;
+
+// ===== Daftar hero (ubah di sini) =====
+void isiDataHero(ListHero &L) {
+    tambahHero(L, "Axe", 1500);
+    tambahHero(L, "Lina", 1000);
+    tambahHero(L, "Pudge", 1500);
+    tambahHero(L, "Juggernaut", 2000);
+    tambahHero(L, "Crystal Maiden", 1000);
+    tambahHero(L, "Sniper", 1500);
+    tambahHero(L, "Invoker", 2500);
+    tambahHero(L, "Phantom Assassin", 3000);
+    tambahHero(L, "Drow Ranger", 2000);
+    tambahHero(L, "Earthshaker", 5000);
+}
 
 // ===== Fungsi bantu input =====
 string bacaString(string prompt) {
     string s;
-    cout << prompt;
+    cout << " " << prompt << " > ";
     getline(cin, s);
     return s;
 }
@@ -18,39 +32,40 @@ int bacaInt(string prompt) {
     while (true) {
         string s = bacaString(prompt);
         if (isNumber(s)) return stoi(s);
-        cout << "Input harus berupa angka bulat positif." << endl;
+        if (!cin) return 0;
+        gagal("Input harus berupa angka bulat.");
     }
 }
 
+// pilih hero dengan nomor atau nama
 NodeHero *pilihHero(ListHero heroes) {
+    subJudul("Pilih Hero");
     tampilDaftarHero(heroes);
-    string nama = bacaString("Nama hero: ");
-    NodeHero *h = cariHero(heroes, nama);
-    if (h == nullptr) cout << "Hero tidak ditemukan." << endl;
+    string s = bacaString("Nomor atau nama hero");
+    NodeHero *h = nullptr;
+    if (!isNumber(s)) h = cariHero(heroes, s);
+    else if (stoi(s) > 0) h = getNthHero(heroes, stoi(s));
+    if (h == nullptr) gagal("Hero tidak ditemukan.");
     return h;
 }
 
-// ===== Sub program tambahan =====
-// beliItem: cari item di Tree, validasi gold, buat permintaan ke antrian courier (DLL)
+// ===== Fitur utama =====
 void beliItem(addressTree root, ListCourier &courier, ListHero heroes) {
-    string key = bacaString("Masukkan ID atau nama item: ");
-    addressTree p = cariItemKatalog(root, key);
-    if (p == nullptr) { cout << "Item tidak ditemukan di katalog." << endl; return; }
-
+    addressTree p = cariItemKatalog(root, bacaString("ID atau nama item"));
+    if (p == nullptr) { gagal("Item tidak ditemukan di katalog."); return; }
     Item it = p->item;
-    cout << "Item: [" << it.idItem << "] " << it.namaItem << " (" << it.harga << " gold) - " << it.efek << endl;
+    kartuItem(it);
 
     NodeHero *h = pilihHero(heroes);
     if (h == nullptr) return;
-
     if (h->info.gold < it.harga) {
-        cout << "Gold tidak cukup! Gold " << h->info.namaHero << ": " << h->info.gold
-             << ", harga: " << it.harga << endl;
+        gagal("Gold tidak cukup! Gold " + h->info.namaHero + ": " + angkaKeString(h->info.gold)
+              + ", harga: " + angkaKeString(it.harga));
         return;
     }
 
-    int waktu = 0;
-    while (waktu <= 0) waktu = bacaInt("Estimasi waktu antar courier (detik, > 0): ");
+    int waktu = bacaInt("Estimasi waktu antar courier (detik)");
+    if (waktu <= 0) { gagal("Estimasi harus lebih dari 0."); return; }
 
     h->info.gold -= it.harga;
     Permintaan req;
@@ -58,136 +73,107 @@ void beliItem(addressTree root, ListCourier &courier, ListHero heroes) {
     req.namaHero = h->info.namaHero;
     req.estimasiWaktu = waktu;
     insertSorted(courier, req);
-
-    cout << "Pembelian berhasil, masuk antrian courier. Sisa gold " << h->info.namaHero
-         << ": " << h->info.gold << endl;
+    sukses(it.namaItem + " masuk antrian. Sisa gold " + h->info.namaHero + ": " + angkaKeString(h->info.gold));
 }
 
-// kirimItem: proses permintaan terdepan, cek slot, masukkan ke inventory (SLL)
 void kirimItem(ListCourier &courier, ListHero heroes) {
-    if (isEmptyCourier(courier)) { cout << "Antrian courier kosong." << endl; return; }
-
+    if (isEmptyCourier(courier)) { peringatan("Antrian courier kosong."); return; }
     Permintaan depan = courier.first->info;
     NodeHero *h = cariHero(heroes, depan.namaHero);
-    if (h == nullptr) { cout << "Hero tujuan tidak ditemukan." << endl; return; }
-
+    if (h == nullptr) { gagal("Hero tujuan tidak ditemukan."); return; }
     if (!cekSlotTersedia(h->info)) {
-        cout << "PERINGATAN: Inventory " << h->info.namaHero << " penuh (" << MAX_SLOT
-             << "/" << MAX_SLOT << " slot)! Pengiriman " << depan.item.namaItem
-             << " ditolak." << endl;
-        cout << "Permintaan tetap di antrian. Jual item dulu atau batalkan pengiriman." << endl;
+        peringatan("Inventory " + h->info.namaHero + " penuh. Jual item atau batalkan pengiriman.");
         return;
     }
-
     Permintaan diproses;
     deleteFirstCourier(courier, diproses);
+    animasiCourier("Courier berangkat mengantar " + diproses.item.namaItem);
     insertItemInventory(h->info, diproses.item);
-    cout << "Courier mengantar " << diproses.item.namaItem << " ke " << h->info.namaHero << "." << endl;
-    cout << "Slot terpakai: " << h->info.jumlahItem << "/" << MAX_SLOT << endl;
+    sukses(diproses.item.namaItem + " sampai di " + h->info.namaHero + ". Slot "
+           + angkaKeString(h->info.jumlahItem) + "/" + angkaKeString(MAX_SLOT));
 }
 
-// batalkan pengiriman: hapus node tertentu, gold dikembalikan penuh
 void batalkanPengiriman(ListCourier &courier, ListHero heroes) {
-    if (isEmptyCourier(courier)) { cout << "Antrian courier kosong." << endl; return; }
+    if (isEmptyCourier(courier)) { peringatan("Antrian courier kosong."); return; }
     tampilDepanKeBelakang(courier);
-    int no = bacaInt("Nomor permintaan yang dibatalkan (0 = kembali): ");
+    int no = bacaInt("Nomor yang dibatalkan (0 = kembali)");
     if (no == 0) return;
-
     NodeCourier *p = getNthCourier(courier, no);
-    if (p == nullptr) { cout << "Nomor tidak valid." << endl; return; }
-
+    if (p == nullptr) { gagal("Nomor tidak valid."); return; }
     NodeHero *h = cariHero(heroes, p->info.namaHero);
     if (h != nullptr) h->info.gold += p->info.item.harga;
-    cout << "Pengiriman " << p->info.item.namaItem << " ke " << p->info.namaHero
-         << " dibatalkan, gold dikembalikan " << p->info.item.harga << "." << endl;
+    sukses(p->info.item.namaItem + " dibatalkan. Gold dikembalikan: " + angkaKeString(p->info.item.harga));
     deleteCourierNode(courier, p);
 }
 
-// jualItem: cari item di inventory, hapus, perbarui gold (50% harga)
 void jualItem(ListHero heroes) {
     NodeHero *h = pilihHero(heroes);
     if (h == nullptr) return;
-
     tampilInventory(h->info);
     if (h->info.first == nullptr) return;
-
-    string key = bacaString("ID atau nama item yang dijual: ");
-    NodeInventory *p = searchInventory(h->info, key);
-    if (p == nullptr) { cout << "Item tidak ada di inventory." << endl; return; }
-
+    NodeInventory *p = searchInventory(h->info, bacaString("ID atau nama item yang dijual"));
+    if (p == nullptr) { gagal("Item tidak ada di inventory."); return; }
     Item terjual;
     hapusItemInventory(h->info, p, terjual);
-    int uang = terjual.harga / 2;
-    h->info.gold += uang;
-    cout << terjual.namaItem << " dijual seharga " << uang << " gold. Gold " << h->info.namaHero
-         << " sekarang: " << h->info.gold << ", slot: " << h->info.jumlahItem << "/" << MAX_SLOT << endl;
+    h->info.gold += terjual.harga / 2;
+    sukses(terjual.namaItem + " dijual " + angkaKeString(terjual.harga / 2) + " gold. Gold "
+           + h->info.namaHero + ": " + angkaKeString(h->info.gold));
 }
 
 // ===== Menu =====
 void menuKatalog(addressTree root) {
-    cout << "1. Pre-order  2. In-order  3. Post-order  4. Per kategori" << endl;
-    int m = bacaInt("Pilih: ");
-    cout << endl;
-    switch (m) {
-        case 1: preOrder(root, 0); break;
-        case 2: inOrder(root, 0); break;
-        case 3: postOrder(root, 0); break;
-        case 4: {
-            tampilDaftarKategori(root);
-            string k = bacaString("Nama kategori: ");
-            if (!tampilPerKategori(root, k)) cout << "Kategori tidak ditemukan." << endl;
-            break;
-        }
-        default: cout << "Pilihan tidak valid." << endl;
-    }
+    info("1. Pre-order  2. In-order  3. Post-order  4. Per kategori");
+    int m = bacaInt("Pilih");
+    if (m == 1) preOrder(root, 0);
+    else if (m == 2) inOrder(root, 0);
+    else if (m == 3) postOrder(root, 0);
+    else if (m == 4) {
+        tampilDaftarKategori(root);
+        if (!tampilPerKategori(root, bacaString("Nama kategori"))) gagal("Kategori tidak ditemukan.");
+    } else gagal("Pilihan tidak valid.");
 }
 
 void menuAntrian(ListCourier courier) {
-    cout << "1. Depan -> belakang  2. Belakang -> depan  3. Cari permintaan" << endl;
-    int m = bacaInt("Pilih: ");
-    switch (m) {
-        case 1: tampilDepanKeBelakang(courier); break;
-        case 2: tampilBelakangKeDepan(courier); break;
-        case 3: cariCourier(courier, bacaString("Nama item / hero tujuan: ")); break;
-        default: cout << "Pilihan tidak valid." << endl;
-    }
+    info("1. Depan -> belakang  2. Belakang -> depan  3. Cari permintaan");
+    int m = bacaInt("Pilih");
+    if (m == 1) tampilDepanKeBelakang(courier);
+    else if (m == 2) tampilBelakangKeDepan(courier);
+    else if (m == 3) cariCourier(courier, bacaString("Nama item / hero tujuan"));
+    else gagal("Pilihan tidak valid.");
+}
+
+void tampilMenu() {
+    clearScreen();
+    judul("DOTA 2 - ITEM SHOP, COURIER & INVENTORY");
+    subJudul("Katalog Shop");
+    cout << "  1. Lihat Katalog Shop\n  2. Cari Item di Katalog\n";
+    subJudul("Courier Delivery");
+    cout << "  3. Beli Item\n  4. Lihat Antrian Courier\n  5. Proses Pengiriman\n  6. Batalkan Pengiriman\n";
+    subJudul("Inventory Hero");
+    cout << "  7. Lihat Inventory\n  8. Cari Item di Inventory\n  9. Jual Item\n 10. Keluar\n\n";
 }
 
 int main() {
+    initUI();
     addressTree katalog = nullptr;
     ListCourier courier;
     ListHero heroes = nullptr;
-
     isiDataAwalKatalog(katalog);
     createListCourier(courier);
-    tambahHero(heroes, "Axe", 1500);
-    tambahHero(heroes, "Lina", 1000);
+    isiDataHero(heroes);
 
     int pilihan = 0;
     do {
-        cout << "\n=== DOTA 2 Item Shop, Courier & Inventory ===" << endl;
-        cout << "1. Lihat Katalog Shop (pilih metode traversal)" << endl;
-        cout << "2. Cari Item di Katalog" << endl;
-        cout << "3. Beli Item (masuk antrian courier)" << endl;
-        cout << "4. Lihat Antrian Courier" << endl;
-        cout << "5. Proses Pengiriman Courier" << endl;
-        cout << "6. Batalkan Pengiriman" << endl;
-        cout << "7. Lihat Inventory Hero" << endl;
-        cout << "8. Cari Item di Inventory" << endl;
-        cout << "9. Jual Item" << endl;
-        cout << "10. Keluar" << endl;
-        pilihan = bacaInt("Pilih menu: ");
-        cout << endl;
-
+        tampilMenu();
+        pilihan = bacaInt("Pilih menu");
+        if (!cin) break;
+        clearScreen();
         switch (pilihan) {
             case 1: menuKatalog(katalog); break;
             case 2: {
-                string key = bacaString("Masukkan ID atau nama item: ");
-                addressTree p = cariItemKatalog(katalog, key);
-                if (p == nullptr) cout << "Item tidak ditemukan." << endl;
-                else cout << "Ditemukan: [" << p->item.idItem << "] " << p->item.namaItem
-                          << " | " << p->item.kategori << " | " << p->item.harga
-                          << " gold | " << p->item.efek << endl;
+                addressTree p = cariItemKatalog(katalog, bacaString("ID atau nama item"));
+                if (p == nullptr) gagal("Item tidak ditemukan.");
+                else kartuItem(p->item);
                 break;
             }
             case 3: beliItem(katalog, courier, heroes); break;
@@ -202,18 +188,16 @@ int main() {
             case 8: {
                 NodeHero *h = pilihHero(heroes);
                 if (h == nullptr) break;
-                string key = bacaString("ID atau nama item: ");
-                NodeInventory *p = searchInventory(h->info, key);
-                if (p == nullptr) cout << "Item tidak ada di inventory " << h->info.namaHero << "." << endl;
-                else cout << "Ditemukan: [" << p->info.idItem << "] " << p->info.namaItem
-                          << " | " << p->info.kategori << " | " << p->info.harga << " gold" << endl;
+                NodeInventory *p = searchInventory(h->info, bacaString("ID atau nama item"));
+                if (p == nullptr) gagal("Item tidak ada di inventory " + h->info.namaHero + ".");
+                else kartuItem(p->info);
                 break;
             }
             case 9: jualItem(heroes); break;
-            case 10: cout << "Terima kasih, program selesai." << endl; break;
-            default: cout << "Pilihan tidak valid." << endl;
+            case 10: info("Terima kasih, program selesai."); break;
+            default: gagal("Pilihan tidak valid.");
         }
+        if (pilihan != 10) tahanLayar();
     } while (pilihan != 10);
-
     return 0;
 }

@@ -35,6 +35,7 @@ void tampilInventory(Hero h);
 // --- Operasi daftar hero ---
 void tambahHero(ListHero &L, string nama, int gold);
 NodeHero *cariHero(ListHero L, string nama);
+NodeHero *getNthHero(ListHero L, int n);   // n mulai dari 1
 void tampilDaftarHero(ListHero L);
 
 #endif

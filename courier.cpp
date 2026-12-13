@@ -1,4 +1,5 @@
 #include "courier.h"
+#include "ui.h"
 #include <iostream>
 using namespace std;
 
@@ -72,35 +73,48 @@ NodeCourier *getNthCourier(ListCourier L, int n) {
     return p;
 }
 
+static void headerTabel() {
+    cout << C_BOLD << " " << padKanan("No", 4) << padKanan("Item", 24)
+         << padKanan("Hero tujuan", 18) << "Estimasi" << C_RESET << endl;
+    garis(56, '-');
+}
+
 static void cetakPermintaan(int no, NodeCourier *p) {
-    cout << no << ". " << p->info.item.namaItem
-         << " -> " << p->info.namaHero
-         << " (estimasi " << p->info.estimasiWaktu << " detik)" << endl;
+    bool terdepan = (p->prev == nullptr);
+    cout << (terdepan ? C_GREEN : "") << " "
+         << padKanan(angkaKeString(no), 4)
+         << padKanan(p->info.item.namaItem, 24)
+         << padKanan(p->info.namaHero, 18)
+         << p->info.estimasiWaktu << " detik"
+         << (terdepan ? "  <- berikutnya" : "") << C_RESET << endl;
 }
 
 void cariCourier(ListCourier L, string keyword) {
     bool ketemu = false;
     int no = 1;
+    headerTabel();
     for (NodeCourier *p = L.first; p != nullptr; p = p->next, no++) {
         if (mengandung(p->info.item.namaItem, keyword) || mengandung(p->info.namaHero, keyword)) {
             cetakPermintaan(no, p);
             ketemu = true;
         }
     }
-    if (!ketemu) cout << "Permintaan tidak ditemukan." << endl;
+    if (!ketemu) gagal("Permintaan tidak ditemukan.");
 }
 
 void tampilDepanKeBelakang(ListCourier L) {
-    if (L.first == nullptr) { cout << "Antrian courier kosong." << endl; return; }
-    cout << "Antrian courier (depan -> belakang):" << endl;
+    if (L.first == nullptr) { peringatan("Antrian courier kosong."); return; }
+    info("Urutan: depan -> belakang");
+    headerTabel();
     int no = 1;
     for (NodeCourier *p = L.first; p != nullptr; p = p->next, no++)
         cetakPermintaan(no, p);
 }
 
 void tampilBelakangKeDepan(ListCourier L) {
-    if (L.last == nullptr) { cout << "Antrian courier kosong." << endl; return; }
-    cout << "Antrian courier (belakang -> depan):" << endl;
+    if (L.last == nullptr) { peringatan("Antrian courier kosong."); return; }
+    info("Urutan: belakang -> depan");
+    headerTabel();
     int no = hitungCourier(L);
     for (NodeCourier *p = L.last; p != nullptr; p = p->prev, no--)
         cetakPermintaan(no, p);

@@ -3,6 +3,7 @@
 
 #include <string>
 #include <cctype>
+#include <sstream>
 using namespace std;
 
 // ===== Tipe data bentukan =====
@@ -31,6 +32,12 @@ inline bool isNumber(const string &s) {
     for (size_t i = 0; i < s.size(); i++)
         if (!isdigit((unsigned char)s[i])) return false;
     return true;
+}
+
+inline string angkaKeString(int n) {
+    ostringstream os;
+    os << n;
+    return os.str();
 }
 
 // true jika "teks" mengandung "kata" (tanpa peduli huruf besar/kecil)

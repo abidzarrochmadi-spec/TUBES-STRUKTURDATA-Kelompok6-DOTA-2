@@ -1,4 +1,5 @@
 #include "inventory.h"
+#include "ui.h"
 #include <iostream>
 using namespace std;
 
@@ -51,19 +52,60 @@ bool hapusItemInventory(Hero &h, NodeInventory *target, Item &out) {
 }
 
 void tampilInventory(Hero h) {
-    cout << "Inventory " << h.namaHero << " | Gold: " << h.gold
-         << " | Slot: " << h.jumlahItem << "/" << MAX_SLOT
-         << " (sisa " << (MAX_SLOT - h.jumlahItem) << ")" << endl;
-    if (h.first == nullptr) {
-        cout << "   (inventory kosong)" << endl;
-        return;
+    cout << " " << C_BOLD << h.namaHero << C_RESET
+         << "   Gold: " << C_YELLOW << h.gold << C_RESET
+         << "   Slot " << barSlot(h.jumlahItem, MAX_SLOT) << " "
+         << h.jumlahItem << "/" << MAX_SLOT
+         << " (sisa " << (MAX_SLOT - h.jumlahItem) << ")" << endl << endl;
+
+    const int LEBAR = 27;     // lebar isi satu slot
+    const int KOLOM = 3;      // 3 kolom x 2 baris = 6 slot
+    string pagar = " +";
+    for (int k = 0; k < KOLOM; k++) pagar += string(LEBAR, '-') + "+";
+
+    NodeInventory *p = h.first;
+    for (int baris = 0; baris < MAX_SLOT / KOLOM; baris++) {
+        NodeInventory *awal = p;
+        cout << C_GRAY << pagar << C_RESET << endl;
+
+        // baris 1: nomor slot + nama item
+        NodeInventory *q = awal;
+        cout << C_GRAY << " |" << C_RESET;
+        for (int kol = 0; kol < KOLOM; kol++) {
+            string no = angkaKeString(baris * KOLOM + kol + 1);
+            if (q != nullptr) {
+                cout << C_GREEN << " " << no << ". " << padKanan(q->info.namaItem, LEBAR - 4) << C_RESET;
+                q = q->next;
+            } else {
+                cout << C_GRAY << padKanan(" " + no + ". (kosong)", LEBAR) << C_RESET;
+            }
+            cout << C_GRAY << "|" << C_RESET;
+        }
+        cout << endl;
+
+        // baris 2: harga
+        q = awal;
+        cout << C_GRAY << " |" << C_RESET;
+        for (int kol = 0; kol < KOLOM; kol++) {
+            if (q != nullptr) {
+                cout << C_YELLOW << padKanan("    " + angkaKeString(q->info.harga) + " gold", LEBAR) << C_RESET;
+                q = q->next;
+            } else {
+                cout << string(LEBAR, ' ');
+            }
+            cout << C_GRAY << "|" << C_RESET;
+        }
+        cout << endl;
+
+        for (int k = 0; k < KOLOM && p != nullptr; k++) p = p->next;
     }
-    cout << "   ";
-    for (NodeInventory *p = h.first; p != nullptr; p = p->next) {
-        cout << "[" << p->info.idItem << ", " << p->info.namaItem << ", "
-             << p->info.kategori << ", " << p->info.harga << "] - ";
-    }
-    cout << "NIL" << endl;
+    cout << C_GRAY << pagar << C_RESET << endl;
+
+    // bentuk list seperti di laporan
+    cout << C_GRAY << " List: ";
+    for (NodeInventory *r = h.first; r != nullptr; r = r->next)
+        cout << "[" << r->info.idItem << ", " << r->info.namaItem << "] - ";
+    cout << "NIL" << C_RESET << endl;
 }
 
 void tambahHero(ListHero &L, string nama, int gold) {
@@ -88,11 +130,20 @@ NodeHero *cariHero(ListHero L, string nama) {
     return nullptr;
 }
 
+NodeHero *getNthHero(ListHero L, int n) {
+    NodeHero *p = L;
+    int i = 1;
+    while (p != nullptr && i < n) { p = p->next; i++; }
+    return p;
+}
+
 void tampilDaftarHero(ListHero L) {
-    cout << "Hero tersedia: ";
-    for (NodeHero *p = L; p != nullptr; p = p->next) {
-        cout << p->info.namaHero;
-        if (p->next != nullptr) cout << ", ";
+    int no = 1;
+    for (NodeHero *p = L; p != nullptr; p = p->next, no++) {
+        cout << " " << padKanan(angkaKeString(no) + ".", 4)
+             << padKanan(p->info.namaHero, 18)
+             << "Gold " << C_YELLOW << padKanan(angkaKeString(p->info.gold), 7) << C_RESET
+             << "Slot " << barSlot(p->info.jumlahItem, MAX_SLOT) << " "
+             << p->info.jumlahItem << "/" << MAX_SLOT << endl;
     }
-    cout << endl;
 }

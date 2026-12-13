@@ -152,4 +152,34 @@ void isiDataAwalKatalog(addressTree &root) {
     insertItem(root, Item{8,  "Broadsword",         "Weapons",     1000, "+18 damage"});
     insertItem(root, Item{9,  "Boots of Speed",     "Equipment",   500,  "+45 movement speed"});
     insertItem(root, Item{10, "Gloves of Haste",    "Equipment",   450,  "+20 attack speed"});
+
+    insertItem(root, Item{11, "Enchanted Mango",        "Consumables", 65,   "Memulihkan mana secara instan"});
+    insertItem(root, Item{12, "Faerie Fire",            "Consumables", 65,   "Memulihkan HP secara instan"});
+    insertItem(root, Item{13, "Smoke of Deceit",        "Consumables", 50,   "Membuat tim tidak terlihat sementara"});
+    insertItem(root, Item{14, "Observer Ward",          "Consumables", 0,    "Memberi penglihatan di area"});
+    insertItem(root, Item{15, "Town Portal Scroll",     "Consumables", 100,  "Teleport ke bangunan sekutu"});
+
+    insertItem(root, Item{16, "Circlet",                "Attributes",  155,  "+2 semua atribut"});
+    insertItem(root, Item{17, "Gauntlets of Strength",  "Attributes",  140,  "+3 strength"});
+    insertItem(root, Item{18, "Slippers of Agility",    "Attributes",  140,  "+3 agility"});
+    insertItem(root, Item{19, "Mantle of Intelligence", "Attributes",  140,  "+3 intelligence"});
+    insertItem(root, Item{20, "Belt of Strength",       "Attributes",  450,  "+6 strength"});
+
+    insertItem(root, Item{21, "Helm of Iron Will",      "Armor",       975,  "+6 armor dan regen HP"});
+    insertItem(root, Item{22, "Platemail",              "Armor",       1400, "+10 armor"});
+    insertItem(root, Item{23, "Cloak",                  "Armor",       800,  "Menambah magic resistance"});
+    insertItem(root, Item{24, "Buckler",                "Armor",       425,  "Armor tambahan untuk tim"});
+    insertItem(root, Item{25, "Vanguard",               "Armor",       1825, "Menambah HP dan menahan damage"});
+
+    insertItem(root, Item{26, "Claymore",               "Weapons",     1350, "+20 damage"});
+    insertItem(root, Item{27, "Mithril Hammer",         "Weapons",     1600, "+24 damage"});
+    insertItem(root, Item{28, "Javelin",                "Weapons",     900,  "Peluang magic damage tambahan"});
+    insertItem(root, Item{29, "Demon Edge",             "Weapons",     2200, "+40 damage"});
+    insertItem(root, Item{30, "Sacred Relic",           "Weapons",     3400, "+55 damage"});
+
+    insertItem(root, Item{31, "Magic Stick",            "Equipment",   200,  "Menyimpan charge untuk HP dan mana"});
+    insertItem(root, Item{32, "Wind Lace",              "Equipment",   250,  "+20 movement speed"});
+    insertItem(root, Item{33, "Blink Dagger",           "Equipment",   2250, "Teleport jarak pendek"});
+    insertItem(root, Item{34, "Power Treads",           "Equipment",   1400, "Sepatu dengan bonus atribut pilihan"});
+    insertItem(root, Item{35, "Black King Bar",         "Equipment",   4050, "Kebal terhadap sihir sementara"});
 }
