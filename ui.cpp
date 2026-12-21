@@ -15,10 +15,17 @@ void initUI() {
 #endif
 }
 
+<<<<<<< HEAD
 bool jedaAktif = true;
 
 void jeda(int ms) {
     if (!jedaAktif) return;
+=======
+void jeda(int ms) {
+#ifdef __EMSCRIPTEN__
+    return; // web: tanpa jeda
+#endif
+>>>>>>> d425d57c37791845fa6cb1c463a41a112a1ddbfa
 #ifdef _WIN32
     Sleep(ms);
 #else

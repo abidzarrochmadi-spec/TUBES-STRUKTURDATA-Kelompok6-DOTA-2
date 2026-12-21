@@ -15,7 +15,10 @@ using namespace std;
 #define C_GRAY    "\033[90m"
 
 void initUI();                              // aktifkan warna di Windows
+<<<<<<< HEAD
 extern bool jedaAktif;                      // false = animasi tanpa jeda (versi web)
+=======
+>>>>>>> d425d57c37791845fa6cb1c463a41a112a1ddbfa
 void jeda(int ms);
 void clearScreen();
 void garis(int n = 58, char c = '-');

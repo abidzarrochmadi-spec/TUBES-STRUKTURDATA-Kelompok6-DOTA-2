@@ -66,6 +66,7 @@ bool deleteFirstCourier(ListCourier &L, Permintaan &out) {
     return true;
 }
 
+<<<<<<< HEAD
 bool deleteLastCourier(ListCourier &L, Permintaan &out) {
     if (L.last == nullptr) return false;
     out = L.last->info;
@@ -73,6 +74,8 @@ bool deleteLastCourier(ListCourier &L, Permintaan &out) {
     return true;
 }
 
+=======
+>>>>>>> d425d57c37791845fa6cb1c463a41a112a1ddbfa
 NodeCourier *getNthCourier(ListCourier L, int n) {
     NodeCourier *p = L.first;
     int i = 1;

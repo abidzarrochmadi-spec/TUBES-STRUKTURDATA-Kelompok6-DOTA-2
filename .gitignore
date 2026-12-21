@@ -1,6 +1,9 @@
 *.exe
+<<<<<<< HEAD
 *.o
 *.obj
 *.out
 *.dll
 *.log
+=======
+>>>>>>> d425d57c37791845fa6cb1c463a41a112a1ddbfa
